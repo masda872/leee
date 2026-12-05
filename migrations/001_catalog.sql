@@ -1,0 +1,14 @@
+ALTER TABLE perfume ADD description TEXT, ADD pyramid JSON, ADD created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6);
+CREATE TABLE perfume_photo (
+ perfume_id INT PRIMARY KEY, mime VARCHAR(80) NOT NULL, content MEDIUMBLOB NOT NULL,
+ FOREIGN KEY(perfume_id) REFERENCES perfume(id)
+);
+ALTER TABLE catalog_offer MODIFY price DECIMAL(12,2) UNSIGNED NOT NULL,
+ ADD sku VARCHAR(40), ADD volume_ml DECIMAL(8,2) UNSIGNED, ADD format_name VARCHAR(80),
+ ADD concentration VARCHAR(80), ADD stock_qty INT UNSIGNED NOT NULL DEFAULT 0,
+ ADD reserved_qty INT UNSIGNED NOT NULL DEFAULT 0,
+ ADD CHECK(reserved_qty <= stock_qty);
+CREATE TABLE editorial_review (
+ id INT PRIMARY KEY AUTO_INCREMENT, title VARCHAR(150) NOT NULL, author VARCHAR(80) NOT NULL,
+ published DATE NOT NULL, body TEXT NOT NULL
+);

@@ -1,0 +1,11 @@
+CREATE TABLE member(id INT PRIMARY KEY AUTO_INCREMENT,email VARCHAR(254) NOT NULL UNIQUE,name VARCHAR(100) NOT NULL,phone VARCHAR(32) NOT NULL DEFAULT '',password_hash VARCHAR(255) NOT NULL,role ENUM('customer','admin') NOT NULL DEFAULT 'customer',active BOOLEAN NOT NULL DEFAULT TRUE);
+CREATE TABLE login_attempt(k CHAR(64) PRIMARY KEY, failures INT NOT NULL, since DATETIME NOT NULL);
+CREATE TABLE favorite(member_id INT NOT NULL,perfume_id INT NOT NULL,PRIMARY KEY(member_id,perfume_id), FOREIGN KEY (member_id) REFERENCES member(id), FOREIGN KEY (perfume_id) REFERENCES perfume(id)) ENGINE=InnoDB;
+CREATE TABLE review(id INT PRIMARY KEY AUTO_INCREMENT,member_id INT NOT NULL,perfume_id INT NOT NULL,rating INT NOT NULL CHECK(rating BETWEEN 1 AND 5),body VARCHAR(2000) NOT NULL,status ENUM('pending','published','rejected') DEFAULT 'pending',UNIQUE(member_id,perfume_id), FOREIGN KEY (member_id) REFERENCES member(id), FOREIGN KEY (perfume_id) REFERENCES perfume(id)) ENGINE=InnoDB;
+ALTER TABLE perfume ADD active BOOLEAN NOT NULL DEFAULT TRUE;
+CREATE TABLE shop_order(id INT PRIMARY KEY AUTO_INCREMENT,member_id INT NOT NULL,request_key CHAR(32) NOT NULL,created DATETIME DEFAULT CURRENT_TIMESTAMP,name VARCHAR(100) NOT NULL,phone VARCHAR(32) NOT NULL,address VARCHAR(400) NOT NULL,method VARCHAR(80) NOT NULL,delivery DECIMAL(12,2) NOT NULL DEFAULT 0,status ENUM('new','confirmed','shipped','completed','cancelled') DEFAULT 'new',paid BOOLEAN DEFAULT FALSE,UNIQUE(member_id,request_key), FOREIGN KEY (member_id) REFERENCES member(id)) ENGINE=InnoDB;
+CREATE TABLE order_line(order_id INT NOT NULL,offer_id INT NOT NULL,title VARCHAR(400) NOT NULL,sku VARCHAR(40) NOT NULL,price DECIMAL(12,2) NOT NULL,qty INT NOT NULL CHECK(qty>0),PRIMARY KEY(order_id,offer_id), FOREIGN KEY (order_id) REFERENCES shop_order(id), FOREIGN KEY (offer_id) REFERENCES catalog_offer(id)) ENGINE=InnoDB;
+CREATE TABLE shop_brand(name VARCHAR(100) PRIMARY KEY);
+INSERT INTO shop_brand SELECT DISTINCT brand FROM perfume;
+CREATE TABLE shop_category(code VARCHAR(60) PRIMARY KEY,title VARCHAR(100) NOT NULL);
+INSERT INTO shop_category VALUES ('new','Новинки'),('women','Женские ароматы'),('men','Мужские ароматы'),('selective','Селективы'),('unisex','Унисекс'),('sale','Скидки'),('featured','Подборка MyScent');
